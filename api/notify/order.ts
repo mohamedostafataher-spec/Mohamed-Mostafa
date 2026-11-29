@@ -1,4 +1,4 @@
-import { limited } from '../_lib/rateLimit';
+import { limited } from '../_lib/rateLimit.js';
 // Free new-order alert to the store owner on Telegram.
 // Sends only: short order number, item count, total. No name, phone, address or photos.
 // Needs two Vercel env vars: TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID. Without them it does nothing.
