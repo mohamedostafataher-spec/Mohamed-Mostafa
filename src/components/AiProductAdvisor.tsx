@@ -140,7 +140,7 @@ export default function AiProductAdvisor({ allProducts = [], onSelectProduct }: 
             <Sparkles size={28} className="animate-pulse" />
           </div>
           <div>
-            <span className="text-[10px] uppercase font-bold tracking-widest text-[#A44C5C] block mb-1">AI Personal Styling Assistant</span>
+            <span className="text-[10px] uppercase font-bold tracking-widest text-[#A44C5C] block mb-1">اقتراحات الأناقة</span>
             <h4 className="font-serif text-2xl font-bold text-gray-950">مستشارة الأناقة الرقمية من Sulta 👑</h4>
             <p className="text-gray-500 text-xs mt-2 max-w-md mx-auto leading-relaxed">
               مرحباً بكِ في أتيلييه سولته للاستشارات الإرشادية. قومي بتوجيه خبيرتنا الرقمية للإجابة على ٤ تفضيلات ذوقية مخصصة، لنرسم لكِ البجامة والقطع الأنسب لجمالكِ الأخاذ.

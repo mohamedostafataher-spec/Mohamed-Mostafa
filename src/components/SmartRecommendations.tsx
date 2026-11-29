@@ -130,7 +130,7 @@ export default function SmartRecommendations({
         <div className="space-y-4">
           <div className="flex items-center gap-2 justify-start flex-row-reverse pb-1 border-b border-gray-100">
             <h4 className="font-serif text-[13px] font-black text-gray-950">
-              مختارات من ذكاء الأناقة قد تعجبكِ أيضاً ✦
+              قد تعجبكِ أيضاً ✦
             </h4>
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
           </div>
