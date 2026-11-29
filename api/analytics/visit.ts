@@ -1,4 +1,4 @@
-import { limited } from '../_lib/rateLimit';
+import { limited } from '../_lib/rateLimit.js';
 export interface VercelRequest {
   method?: string;
   body?: any;
