@@ -6,3 +6,5 @@
 5. New page checklist: add to scripts/prerender.ts and scripts/generate-sitemap.ts.
 # Backups
 Orders and customers: use the dashboard CSV export weekly. Supabase free plan has no automatic backups; real backups need the service key or a paid plan.
+
+Note: Vercel free plan limits deploys per day. Push one commit per batch.
