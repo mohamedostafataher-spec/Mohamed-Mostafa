@@ -1,25 +1,50 @@
-# سولته (Sulta) - بيجامات نسائية قطنية للسعودية
+# سولته (Sulta)
 
-> سولته متجر سعودي للبيجامات النسائية القطنية وملابس النوم (قطن كوريشة وقطن ناعم، مقاس واحد 45-80 كجم)، مع شحن داخل السعودية والدفع عند الاستلام عبر واتساب.
+> متجر سعودي متخصص في البيجامات النسائية القطنية وملابس النوم بمقاس واحد (One Size) يناسب من 45 إلى 80 كجم. التوصيل داخل السعودية خلال 2 إلى 4 أيام عمل، والدفع عند الاستلام أو بالتحويل البنكي.
 
-## Main Pages
+## حقائق أساسية (للاستشهاد المباشر)
 
-- [SULTA Atelier Homepage](https://sulta.vercel.app/): Main storefront showcasing luxury pajama collections, hero banners, and featured arrivals.
-- [Royal Store Catalog](https://sulta.vercel.app/store/): Full store catalog with filterable sleepwear options, pricing, and size availability.
-- [Best Sellers Collection](https://sulta.vercel.app/best-sellers/): Most popular luxury pajama sets and customer favorite sleepwear.
-- [New Arrivals](https://sulta.vercel.app/new-arrivals/): Latest seasonal couture pajama designs and silk loungewear additions.
-- [Exclusive Offers](https://sulta.vercel.app/offers/): Special promotions, bundled sets, and seasonal discounts.
-- [About SULTA Atelier](https://sulta.vercel.app/about/): Brand story, craftsmanship, materials, and luxury heritage.
-- [Contact Us](https://sulta.vercel.app/contact/): Customer support, WhatsApp assistance, and concierge services.
-- [Frequently Asked Questions](https://sulta.vercel.app/faq/): Sizing guide, care instructions, delivery options, and payment methods.
-- [Returns & Exchanges](https://sulta.vercel.app/returns/): Policy for returns, exchanges, and warranty across Saudi Arabia and GCC.
+- الاسم: سولته (Sulta) — متجر إلكتروني سعودي.
+- النشاط: بيجامات نسائية قطنية وملابس نوم منزلية.
+- السوق: السعودية، مع شحن إلى دول الخليج.
+- المقاس: مقاس واحد (One Size) بقصّة مرنة يناسب الأوزان من 45 إلى 80 كجم.
+- الخامات: قطن كوريشة وقطن ناعم.
+- السعر: 99 ر.س لكل القطع، سعر واحد لجميع المنتجات.
+- الشحن داخل السعودية: 40 ر.س، ومجاني للطلبات فوق 299 ر.س.
+- مدة التوصيل: تجهيز الطلب خلال 1 إلى 3 أيام عمل، ثم توصيل خلال 2 إلى 4 أيام عمل لكل مدن المملكة.
+- الشحن إلى دول الخليج: متاح، وتُحدَّد الرسوم والمدة عند الطلب.
+- طرق الدفع: الدفع عند الاستلام، أو التحويل البنكي (يُأكَّد الطلب بعد إرسال إيصال التحويل).
+- الاستبدال والاسترجاع: خلال 14 يوماً من الاستلام، للقطعة غير الملبوسة وبتغليفها الأصلي.
+- التواصل: واتساب 0552823677.
+- الموقع: https://sulta.vercel.app
 
-## Products
+## الصفحات الرئيسية
 
-- [Lilac Polka Dot Strappy Pajama Set](https://sulta.vercel.app/product/51005136-8066-4844-8efe-718cd7644e6b-lilac-polka-dot-strappy-pajama-set/): Strappy polka dot pajama set in royal navy and soft rose accents.
-- [Flora Pajama Set — Rose Whispers](https://sulta.vercel.app/product/614f6daa-d291-410b-a450-be23de75f868-flora-pajama-set-rose-whispers/): Baby rose floral pajama set with shell buttons and cooling touch fabric.
-- [Sugar Bow Pajama Set — Royal Pink](https://sulta.vercel.app/product/8d738e1c-0861-4569-8949-fc2d98c4fa50-sugar-bow-pajama-set-royal-pink/): Delicate bow accented pajama set in royal rose pink.
-- [Rosa Evening Bloom Pajama Set](https://sulta.vercel.app/product/bf2ba4f4-9c60-42d1-8566-b2e2735c3bdc-rosa-evening-bloom-pajama-set/): Warm rose pajama set with pearl sheen and relaxed couture tailoring.
-- [Velvet Rose Pajama Set](https://sulta.vercel.app/product/78f851f3-5f75-4153-9fbe-0e8ad54825be-velvet-rose-pajama-set/): Peach-skin soft velvet dusty rose pajama set.
-- [Classic Dot Pajama Set — Playful Touch](https://sulta.vercel.app/product/1d4e8104-17c9-4b64-8300-38340bdeaa18-classic-dot-pajama-set-playful-touch/): Crimson red dot pattern pajama set with elastic waistband.
-- [Sugar Bow Pajama Set — Ivory White](https://sulta.vercel.app/product/54929551-5958-4b33-9ff9-abe83722cb78-sugar-bow-pajama-set-ivory-white/): Bridal ivory white pajama set with delicate bows.
+- [الرئيسية](https://sulta.vercel.app/): واجهة المتجر وأحدث التشكيلات.
+- [المتجر](https://sulta.vercel.app/store): كل البيجامات المتوفرة، مع الأسعار والمقاس.
+- [الأكثر طلباً](https://sulta.vercel.app/best-sellers): القطع الأكثر طلباً من العملاء.
+- [وصل حديثاً](https://sulta.vercel.app/new-arrivals): أحدث الإضافات للمتجر.
+- [العروض](https://sulta.vercel.app/offers): العروض الحالية.
+- [دليل المقاسات](https://sulta.vercel.app/size-guide): شرح المقاس الواحد من 45 إلى 80 كجم.
+- [الشحن والتوصيل](https://sulta.vercel.app/shipping): الرسوم والمدد وطرق الدفع والشحن الخليجي.
+- [الاستبدال والاسترجاع](https://sulta.vercel.app/returns): شروط الاستبدال والاسترجاع.
+- [الأسئلة الشائعة](https://sulta.vercel.app/faq): إجابات عن المقاس والخامة والتوصيل والدفع.
+- [من نحن](https://sulta.vercel.app/about): تعريف بالمتجر.
+- [تواصل معنا](https://sulta.vercel.app/contact): طرق التواصل وخدمة العملاء.
+
+## أسئلة وأجوبة (إجابات مباشرة)
+
+- **ما هي بيجامات سولته؟** بيجامات نسائية قطنية وملابس نوم منزلية بمقاس واحد، تُباع عبر متجر سولته الإلكتروني في السعودية.
+- **ما هو مقاس بيجامات سولته؟** مقاس واحد (One Size) بقصّة مرنة يناسب الأوزان من 45 إلى 80 كجم.
+- **كم سعر بيجامة سولته؟** 99 ر.س لكل القطع، سعر موحّد لجميع المنتجات.
+- **كم رسوم الشحن؟** 40 ر.س داخل السعودية، ومجاني للطلبات فوق 299 ر.س.
+- **كم مدة التوصيل؟** تجهيز الطلب من 1 إلى 3 أيام عمل، ثم التوصيل من 2 إلى 4 أيام عمل لكل مدن المملكة.
+- **هل يوجد دفع عند الاستلام؟** نعم، والدعم أيضاً بالتحويل البنكي.
+- **هل تشحنون إلى دول الخليج؟** نعم، وتُحدَّد رسوم الشحن ومدة التوصيل عند الطلب.
+- **كيف أستبدل أو أرجع منتجاً؟** خلال 14 يوماً من الاستلام، للقطعة غير الملبوسة وبتغليفها الأصلي، عبر التواصل على واتساب 0552823677.
+- **من أي خامة تُصنع البيجامات؟** قطن كوريشة وقطن ناعم، مناسب للنوم والجلسات المنزلية.
+
+## ملاحظات
+
+- الأسعار بالريال السعودي (SAR).
+- الطلب من الموقع أو عبر واتساب 0552823677.
