@@ -643,6 +643,7 @@ async function runPrerender() {
       title: page.title,
       description: page.description,
       noindex: page.noindex,
+      jsonLd: (page as any).jsonLd,
       bodyHtml: page.bodyHtml
     });
 
