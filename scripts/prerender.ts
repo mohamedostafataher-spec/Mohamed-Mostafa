@@ -114,6 +114,20 @@ function buildPageHtml(
   return html;
 }
 
+// Builds FAQPage JSON-LD from <details><summary>Q</summary><p>A</p></details> blocks in a hand-written page body.
+function extractFaqJsonLd(bodyHtml?: string): any[] {
+  if (!bodyHtml) return [];
+  const items: any[] = [];
+  const re = /<details[^>]*>\s*<summary[^>]*>([\s\S]*?)<\/summary>\s*<p[^>]*>([\s\S]*?)<\/p>\s*<\/details>/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(bodyHtml)) !== null) {
+    const q = m[1].replace(/<[^>]+>/g, '').trim();
+    const a = m[2].replace(/<[^>]+>/g, '').trim();
+    if (q && a) items.push({ "@type": "Question", "name": q, "acceptedAnswer": { "@type": "Answer", "text": a } });
+  }
+  return items.length > 0 ? [{ "@context": "https://schema.org", "@type": "FAQPage", "mainEntity": items }] : [];
+}
+
 async function runPrerender() {
   console.log('[Prerender] Starting static HTML generation...');
 
@@ -643,7 +657,7 @@ async function runPrerender() {
       title: page.title,
       description: page.description,
       noindex: page.noindex,
-      jsonLd: (page as any).jsonLd,
+      jsonLd: (page as any).jsonLd && (page as any).jsonLd.length > 0 ? (page as any).jsonLd : extractFaqJsonLd(page.bodyHtml),
       bodyHtml: page.bodyHtml
     });
 
