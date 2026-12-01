@@ -9,6 +9,9 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
+// One site-wide price. Mirrors SITE_PRICE_SA in src/services/db.ts (importing that module would pull the Supabase client in at build time).
+const SITE_PRICE_SA = 99;
+
 const supabaseUrl = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || 'https://fwadgmhabzaudusxghnh.supabase.co';
 const supabaseKey = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY || 'sb_publishable_pYBVo5mba3tEpuMDxUlt6g_3aCk67gj';
 
@@ -165,7 +168,7 @@ async function runPrerender() {
           ${rawProducts.map((p: any) => {
             const slug = p.slug || getProductSlug({ id: p.id, nameEn: p.name_en || p.nameEn, nameAr: p.name_ar || p.nameAr });
             const nameAr = p.name_ar || p.nameAr || p.name;
-            const price = Number(p.price || p.price_sa || p.priceSA || 69);
+            const price = SITE_PRICE_SA;
             const stock = Number(p.stock ?? 0);
             const material = p.material || p.fabricAr || p.fabric_ar || 'قطن ناعم ومريح';
             const imgUrl = cleanImgUrl(Array.isArray(p.images) ? p.images[0] : p.image_url);
@@ -202,7 +205,7 @@ async function runPrerender() {
           ${rawProducts.map((p: any) => {
             const slug = p.slug || getProductSlug({ id: p.id, nameEn: p.name_en || p.nameEn, nameAr: p.name_ar || p.nameAr });
             const nameAr = p.name_ar || p.nameAr || p.name;
-            const price = Number(p.price || p.price_sa || p.priceSA || 69);
+            const price = SITE_PRICE_SA;
             const stock = Number(p.stock ?? 0);
             const material = p.material || p.fabricAr || p.fabric_ar || 'قطن ناعم ومريح';
             const imgUrl = cleanImgUrl(Array.isArray(p.images) ? p.images[0] : p.image_url);
@@ -237,7 +240,7 @@ async function runPrerender() {
           ${rawProducts.slice(0, 6).map((p: any) => {
             const slug = p.slug || getProductSlug({ id: p.id, nameEn: p.name_en || p.nameEn, nameAr: p.name_ar || p.nameAr });
             const nameAr = p.name_ar || p.nameAr || p.name;
-            const price = Number(p.price || p.price_sa || p.priceSA || 69);
+            const price = SITE_PRICE_SA;
             const material = p.material || p.fabricAr || p.fabric_ar || 'قطن ناعم ومريح';
             const imgUrl = cleanImgUrl(Array.isArray(p.images) ? p.images[0] : p.image_url);
             return `
@@ -267,7 +270,7 @@ async function runPrerender() {
           ${rawProducts.filter((p: any) => p.is_best_seller || p.isBestSeller || true).slice(0, 6).map((p: any) => {
             const slug = p.slug || getProductSlug({ id: p.id, nameEn: p.name_en || p.nameEn, nameAr: p.name_ar || p.nameAr });
             const nameAr = p.name_ar || p.nameAr || p.name;
-            const price = Number(p.price || p.price_sa || p.priceSA || 69);
+            const price = SITE_PRICE_SA;
             const material = p.material || p.fabricAr || p.fabric_ar || 'قطن ناعم ومريح';
             const imgUrl = cleanImgUrl(Array.isArray(p.images) ? p.images[0] : p.image_url);
             return `
@@ -297,7 +300,7 @@ async function runPrerender() {
           ${rawProducts.map((p: any) => {
             const slug = p.slug || getProductSlug({ id: p.id, nameEn: p.name_en || p.nameEn, nameAr: p.name_ar || p.nameAr });
             const nameAr = p.name_ar || p.nameAr || p.name;
-            const price = Number(p.price || p.price_sa || p.priceSA || 69);
+            const price = SITE_PRICE_SA;
             const material = p.material || p.fabricAr || p.fabric_ar || 'قطن ناعم ومريح';
             const imgUrl = cleanImgUrl(Array.isArray(p.images) ? p.images[0] : p.image_url);
             return `
@@ -577,7 +580,7 @@ async function runPrerender() {
     "path": "ملابس-نوم",
     "keyword": "ملابس نوم",
     "title": "ملابس نوم نسائية — كوليكشن الموسم | متجر سولته",
-    "description": "دليلي نفسك بأجمل ملابس نوم نسائية. أناقة ملكية وراحة لا تضاهى. تشكيلة متنوعة من الألوان والتصاميم التي تليق بكِ."
+    "description": "ملابس نوم نسائية من سولته: قطن كوريشة وقطن ناعم، مقاس واحد يناسب 45-80 كيلو، وتوصيل لكل مدن المملكة خلال 2-4 أيام عمل."
   },
   {
     "path": "بيجامات-عروس",
@@ -589,22 +592,32 @@ async function runPrerender() {
     "path": "ملابس-استرخاء",
     "keyword": "ملابس استرخاء",
     "title": "ملابس استرخاء منزلية للنساء — راحة تامة | سولته",
-    "description": "تشكيلة ملابس استرخاء منزلية راقية تجمع بين الأناقة والنعومة المطلقة. اختاري ما يعبر عن ذوقكِ الرفيع من صالات سولته."
+    "description": "ملابس استرخاء منزلية نسائية من سولته: قصّة واسعة ومريحة، مقاس واحد 45-80 كيلو، وشحن 40 ريال ومجاني للطلبات فوق 299 ريال."
   },
   {
     "path": "تخفيضات-سولته",
     "keyword": "تخفيضات",
     "title": "تخفيضات وعروض بيجامات وملابس نوم نسائية | سولته",
-    "description": "تخفيضات حصرية على تشكيلة واسعة من البيجامات النسائية وملابس النوم. جودة لا تُعوض بأسعار استثنائية."
+    "description": "كل قطع سولته بـ99 ريال، وشحن مجاني للطلبات فوق 299 ريال، وتوصيل لكل مدن المملكة خلال 2-4 أيام عمل."
   }
 ];
   for (const ip of INFO_PAGES) {
     const sections = ip.sections.map(sec => `<section><h2>${sec.h2}</h2>${(sec.paras || []).map(t => `<p>${t}</p>`).join('')}${sec.list ? `<ul>${sec.list.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}</section>`).join('');
     const faqHtml = ip.faqs.map(f => `<details><summary>${f.q}</summary><p>${f.a}</p></details>`).join('');
+    const infoFaqJsonLd = (ip.faqs && ip.faqs.length > 0) ? {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": ip.faqs.map(f => ({
+        "@type": "Question",
+        "name": f.q,
+        "acceptedAnswer": { "@type": "Answer", "text": f.a }
+      }))
+    } : null;
     staticRoutes.push({
       path: ip.path,
       title: ip.title,
       description: ip.description,
+      jsonLd: infoFaqJsonLd ? [infoFaqJsonLd] : [],
       bodyHtml: `<main dir="rtl"><h1>${ip.h1}</h1><p>${ip.intro}</p>${sections}<h2>أسئلة شائعة</h2>${faqHtml}<p><a href="/store">تسوقي الآن</a> | <a href="/size-guide">دليل المقاسات</a> | <a href="/shipping">الشحن والتوصيل</a> | <a href="/returns">الاستبدال والاسترجاع</a></p></main>`
     } as any);
   }
@@ -613,7 +626,7 @@ async function runPrerender() {
     const grid = rawProducts.map((p: any) => {
       const slug = p.slug || getProductSlug({ id: p.id, nameEn: p.name_en || p.nameEn, nameAr: p.name_ar || p.nameAr });
       const nameAr = p.name_ar || p.nameAr || p.name;
-      const price = Number(p.price || p.price_sa || p.priceSA || 69);
+      const price = SITE_PRICE_SA;
       const imgUrl = cleanImgUrl(Array.isArray(p.images) ? p.images[0] : p.image_url);
       return `<article><a href="/product/${slug}"><img src="${imgUrl}" alt="${nameAr} - متجر سولته" loading="lazy" width="600" height="800" /><h2>${nameAr}</h2></a><p>${price} ر.س</p></article>`;
     }).join('');
@@ -699,7 +712,7 @@ async function runPrerender() {
       if (shortDesc.includes('سولتة')) {
         shortDesc = shortDesc.replace(/سولتة/g, 'سولته');
       }
-      const price = Number(p.price || p.price_sa || p.priceSA || 69);
+      const price = SITE_PRICE_SA;
       const stock = Number(p.stock ?? 0);
       const careInstructions = p.care_instructions || p.washInstructionsAr || p.wash_instructions_ar || 'تُغسل بمويه باردة، ويفضّل بدون كلور، وتجنّبي الحرارة العالية.';
 
