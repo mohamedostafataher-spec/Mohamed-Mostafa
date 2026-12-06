@@ -1007,7 +1007,7 @@ async function runPrerender() {
               <h2 class="text-lg font-bold text-gray-900 mb-3">منتجات مشابهة</h2>
               <div class="grid grid-cols-2 gap-3">
                 ${rawProducts.filter((sim: any) => sim.id !== p.id).slice(0, 2).map((sim: any) => {
-                  const simSlug = sim.slug || getProductSlug({ id: sim.id, nameEn: sim.name_en || sim.nameEn, nameAr: sim.name_ar || sim.nameAr });
+                  const simSlug = getProductSlug({ id: sim.id, nameEn: sim.name_en || sim.nameEn, nameAr: sim.name_ar || sim.nameAr, slug: sim.slug });
                   const simName = sim.name_ar || sim.nameAr || sim.name;
                   const simMaterial = sim.material || sim.fabricAr || sim.fabric_ar || 'قطن مريح';
                   return `
