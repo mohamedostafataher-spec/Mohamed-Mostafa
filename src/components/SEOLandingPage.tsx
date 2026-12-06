@@ -25,12 +25,21 @@ export default function SEOLandingPage({
   onSelectProduct,
   path
 }: SEOLandingPageProps) {
-  // Filter products by keyword in name or description
-  const filteredProducts = products.filter(p => 
-    p.status === 'active' && 
-    (p.nameAr.toLowerCase().includes(keyword.toLowerCase()) || 
-     p.descriptionAr.toLowerCase().includes(keyword.toLowerCase()))
-  );
+  // Keyword landing pages must never show an empty shelf: rank the active catalogue by how many
+  // keyword words it matches and always list every active product. Product names ("بيجامة روزي — زهور")
+  // do not contain the page keyword ("بيجامات نسائية"), so a strict filter emptied these pages.
+  const activeProducts = products.filter(p => (p.status || 'active') === 'active');
+  const keywordTokens = keyword.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const searchableText = (p: Product) =>
+    [p.nameAr, p.nameEn, p.descriptionAr, p.descriptionEn, p.fabricAr, p.categoryAr, p.category]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase();
+  const keywordScore = (p: Product) => {
+    const haystack = searchableText(p);
+    return keywordTokens.reduce((score, token) => score + (haystack.includes(token) ? 1 : 0), 0);
+  };
+  const filteredProducts = [...activeProducts].sort((a, b) => keywordScore(b) - keywordScore(a));
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 text-right" dir="rtl">
