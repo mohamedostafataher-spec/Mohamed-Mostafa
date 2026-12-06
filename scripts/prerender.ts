@@ -43,6 +43,9 @@ function buildPageHtml(
     noindex?: boolean;
     jsonLd?: any[];
     bodyHtml?: string;
+    lang?: string;
+    dir?: string;
+    locale?: string;
   }
 ): string {
   const cleanPath = routePath.split('?')[0].trim().replace(/^\/+/, '').replace(/\/+$/, '');
@@ -66,6 +69,11 @@ function buildPageHtml(
   html = html.replace(/<meta\s+property=["']og:site_name["'][^>]*>/gi, '');
   html = html.replace(/<meta\s+name=["']twitter:title["'][^>]*>/gi, '');
   html = html.replace(/<meta\s+name=["']twitter:description["'][^>]*>/gi, '');
+  html = html.replace(/<meta\s+property=["']og:locale["'][^>]*>/gi, '');
+
+  if (meta.lang) {
+    html = html.replace(/<html[^>]*>/i, `<html lang="${meta.lang}" dir="${meta.dir || 'ltr'}">`);
+  }
 
   if (meta.noindex) {
     html = html.replace(/<meta\s+name=["']robots["'][^>]*>/gi, '');
@@ -80,7 +88,7 @@ function buildPageHtml(
     `<meta property="og:description" content="${pageDesc}" />`,
     `<meta property="og:url" content="${fullUrl}" />`,
     `<meta property="og:site_name" content="سولته" />`,
-    `<meta property="og:locale" content="ar_SA" />`,
+    `<meta property="og:locale" content="${meta.locale || 'ar_SA'}" />`,
     `<meta property="og:image" content="${absImage}" />`,
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
@@ -90,6 +98,24 @@ function buildPageHtml(
     `<meta name="twitter:description" content="${pageDesc}" />`,
     `<meta name="twitter:image" content="${absImage}" />`
   ];
+
+  if (!meta.noindex) {
+    const isEnglishPage = cleanPath === 'en';
+    const alternates = isEnglishPage
+      ? [
+          { hreflang: 'en', href: `${BASE_URL}/en` },
+          { hreflang: 'ar', href: BASE_URL },
+          { hreflang: 'x-default', href: BASE_URL }
+        ]
+      : [
+          { hreflang: 'ar', href: fullUrl },
+          { hreflang: 'en', href: `${BASE_URL}/en` },
+          { hreflang: 'x-default', href: fullUrl }
+        ];
+    alternates.forEach(alt => {
+      headTags.push(`<link rel="alternate" hreflang="${alt.hreflang}" href="${alt.href}" />`);
+    });
+  }
 
   if (meta.noindex) {
     headTags.push(`<meta name="robots" content="noindex, nofollow" />`);
@@ -180,7 +206,7 @@ async function runPrerender() {
         </div>
         <section class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
           ${rawProducts.map((p: any) => {
-            const slug = p.slug || getProductSlug({ id: p.id, nameEn: p.name_en || p.nameEn, nameAr: p.name_ar || p.nameAr });
+            const slug = getProductSlug({ id: p.id, nameEn: p.name_en || p.nameEn, nameAr: p.name_ar || p.nameAr, slug: p.slug });
             const nameAr = p.name_ar || p.nameAr || p.name;
             const price = SITE_PRICE_SA;
             const stock = Number(p.stock ?? 0);
@@ -217,7 +243,7 @@ async function runPrerender() {
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
           ${rawProducts.map((p: any) => {
-            const slug = p.slug || getProductSlug({ id: p.id, nameEn: p.name_en || p.nameEn, nameAr: p.name_ar || p.nameAr });
+            const slug = getProductSlug({ id: p.id, nameEn: p.name_en || p.nameEn, nameAr: p.name_ar || p.nameAr, slug: p.slug });
             const nameAr = p.name_ar || p.nameAr || p.name;
             const price = SITE_PRICE_SA;
             const stock = Number(p.stock ?? 0);
@@ -252,7 +278,7 @@ async function runPrerender() {
         </p>
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
           ${rawProducts.slice(0, 6).map((p: any) => {
-            const slug = p.slug || getProductSlug({ id: p.id, nameEn: p.name_en || p.nameEn, nameAr: p.name_ar || p.nameAr });
+            const slug = getProductSlug({ id: p.id, nameEn: p.name_en || p.nameEn, nameAr: p.name_ar || p.nameAr, slug: p.slug });
             const nameAr = p.name_ar || p.nameAr || p.name;
             const price = SITE_PRICE_SA;
             const material = p.material || p.fabricAr || p.fabric_ar || 'قطن ناعم ومريح';
@@ -282,7 +308,7 @@ async function runPrerender() {
         </p>
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
           ${rawProducts.filter((p: any) => p.is_best_seller || p.isBestSeller || true).slice(0, 6).map((p: any) => {
-            const slug = p.slug || getProductSlug({ id: p.id, nameEn: p.name_en || p.nameEn, nameAr: p.name_ar || p.nameAr });
+            const slug = getProductSlug({ id: p.id, nameEn: p.name_en || p.nameEn, nameAr: p.name_ar || p.nameAr, slug: p.slug });
             const nameAr = p.name_ar || p.nameAr || p.name;
             const price = SITE_PRICE_SA;
             const material = p.material || p.fabricAr || p.fabric_ar || 'قطن ناعم ومريح';
@@ -312,7 +338,7 @@ async function runPrerender() {
         </p>
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
           ${rawProducts.map((p: any) => {
-            const slug = p.slug || getProductSlug({ id: p.id, nameEn: p.name_en || p.nameEn, nameAr: p.name_ar || p.nameAr });
+            const slug = getProductSlug({ id: p.id, nameEn: p.name_en || p.nameEn, nameAr: p.name_ar || p.nameAr, slug: p.slug });
             const nameAr = p.name_ar || p.nameAr || p.name;
             const price = SITE_PRICE_SA;
             const material = p.material || p.fabricAr || p.fabric_ar || 'قطن ناعم ومريح';
@@ -499,6 +525,9 @@ async function runPrerender() {
     },
     {
       path: 'en',
+      lang: 'en',
+      dir: 'ltr',
+      locale: 'en_US',
       title: "Sulta | Women's pajamas, delivered across Saudi Arabia",
       description: "Sulta sells women's crinkle cotton pajamas in one size (45-80 kg). Delivery across Saudi Arabia in 2-4 business days. Cash on delivery or bank transfer. 14-day returns.",
       bodyHtml: `<main dir="ltr" lang="en" class="max-w-3xl mx-auto px-4 py-12">
@@ -637,8 +666,12 @@ async function runPrerender() {
   }
 
   for (const c of categoryLandingPages) {
+    const productLinks = rawProducts.map((p: any) => {
+      const linkSlug = getProductSlug({ id: p.id, nameEn: p.name_en || p.nameEn, nameAr: p.name_ar || p.nameAr, slug: p.slug });
+      return `${BASE_URL}/product/${linkSlug}`;
+    });
     const grid = rawProducts.map((p: any) => {
-      const slug = p.slug || getProductSlug({ id: p.id, nameEn: p.name_en || p.nameEn, nameAr: p.name_ar || p.nameAr });
+      const slug = getProductSlug({ id: p.id, nameEn: p.name_en || p.nameEn, nameAr: p.name_ar || p.nameAr, slug: p.slug });
       const nameAr = p.name_ar || p.nameAr || p.name;
       const price = SITE_PRICE_SA;
       const imgUrl = cleanImgUrl(Array.isArray(p.images) ? p.images[0] : p.image_url);
@@ -648,16 +681,46 @@ async function runPrerender() {
       path: c.path,
       title: c.title,
       description: c.description,
+      jsonLd: [{
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        "name": c.title.split('|')[0].trim(),
+        "numberOfItems": productLinks.length,
+        "itemListElement": productLinks.map((url: string, idx: number) => ({
+          "@type": "ListItem",
+          "position": idx + 1,
+          "url": url
+        }))
+      }],
       bodyHtml: `<main dir="rtl"><h1>${c.title.split('|')[0].trim()}</h1><p>${c.description}</p><div>${grid}</div></main>`
     } as any);
   }
 
   for (const page of staticRoutes) {
+    let pageJsonLd: any[] = (page as any).jsonLd && (page as any).jsonLd.length > 0 ? (page as any).jsonLd : extractFaqJsonLd(page.bodyHtml);
+    if (!page.noindex && page.path !== '' && !pageJsonLd.some((x: any) => x && x['@type'] === 'BreadcrumbList')) {
+      const crumbName = String(page.title || '').split('|')[0].trim();
+      pageJsonLd = [
+        {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "الرئيسية", "item": BASE_URL },
+            { "@type": "ListItem", "position": 2, "name": crumbName, "item": `${BASE_URL}/${page.path}` }
+          ]
+        },
+        ...pageJsonLd
+      ];
+    }
+
     const pageHtml = buildPageHtml(template, page.path, {
       title: page.title,
       description: page.description,
       noindex: page.noindex,
-      jsonLd: (page as any).jsonLd && (page as any).jsonLd.length > 0 ? (page as any).jsonLd : extractFaqJsonLd(page.bodyHtml),
+      lang: (page as any).lang,
+      dir: (page as any).dir,
+      locale: (page as any).locale,
+      jsonLd: pageJsonLd,
       bodyHtml: page.bodyHtml
     });
 
@@ -762,7 +825,23 @@ async function runPrerender() {
           "priceCurrency": "SAR",
           "price": price,
           "availability": stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-          "itemCondition": "https://schema.org/NewCondition"
+          "itemCondition": "https://schema.org/NewCondition",
+          "shippingDetails": [{
+            "@type": "OfferShippingDetails",
+            "shippingRate": { "@type": "MonetaryAmount", "value": 40, "currency": "SAR" },
+            "shippingDestination": { "@type": "DefinedRegion", "addressCountry": "SA" },
+            "deliveryTime": {
+              "@type": "ShippingDeliveryTime",
+              "handlingTime": { "@type": "QuantitativeValue", "minValue": 1, "maxValue": 3, "unitCode": "DAY" },
+              "transitTime": { "@type": "QuantitativeValue", "minValue": 2, "maxValue": 4, "unitCode": "DAY" }
+            }
+          }],
+          "hasMerchantReturnPolicy": {
+            "@type": "MerchantReturnPolicy",
+            "applicableCountry": "SA",
+            "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+            "merchantReturnDays": 14
+          }
         }
       };
 
@@ -935,7 +1014,7 @@ async function runPrerender() {
                   <a href="/product/${simSlug}" class="block p-2 border border-gray-200 rounded-xl bg-gray-50 hover:bg-gray-100 transition-colors">
                     <img src="${cleanImgUrl(sim.images?.[0])}" alt="${simName} من ${simMaterial}" class="w-full aspect-[3/4] object-cover rounded-lg mb-2" loading="lazy" />
                     <span class="text-xs font-bold text-gray-900 line-clamp-1 block">${simName}</span>
-                    <span class="text-xs font-bold text-[#A44C5C] mt-1 block">${sim.price || sim.price_sa || sim.priceSA || 69} ر.س</span>
+                    <span class="text-xs font-bold text-[#A44C5C] mt-1 block">${SITE_PRICE_SA} ر.س</span>
                   </a>`;
                 }).join('')}
               </div>
@@ -978,6 +1057,27 @@ async function runPrerender() {
   if (countProductPages === 0) {
     console.error('[Prerender] ERROR: 0 product pages generated! Failing build.');
     process.exit(1);
+  }
+
+  // Keep the product links in llms.txt in sync with the live catalogue (GEO)
+  try {
+    const distLlmsPath = path.join(distDir, 'llms.txt');
+    const publicLlmsPath = path.join(publicDir, 'llms.txt');
+    const baseLlms = fs.existsSync(distLlmsPath)
+      ? fs.readFileSync(distLlmsPath, 'utf-8')
+      : fs.readFileSync(publicLlmsPath, 'utf-8');
+    if (!baseLlms.includes('## المنتجات')) {
+      const productLines = rawProducts.map((p: any) => {
+        const llmsSlug = getProductSlug({ id: p.id, nameEn: p.name_en || p.nameEn, nameAr: p.name_ar || p.nameAr, slug: p.slug });
+        const llmsName = p.name_ar || p.nameAr || p.name;
+        const llmsStock = Number(p.stock ?? 0);
+        return `- [${llmsName}](${BASE_URL}/product/${llmsSlug}): ${SITE_PRICE_SA} ر.س، وان سايز 45-80 كجم، ${llmsStock > 0 ? 'متوفر' : 'غير متوفر حالياً'}.`;
+      }).join('\n');
+      fs.writeFileSync(distLlmsPath, `${baseLlms.trimEnd()}\n\n## المنتجات\n\n${productLines}\n`, 'utf-8');
+      console.log(`[Prerender] llms.txt updated with ${rawProducts.length} product links.`);
+    }
+  } catch (err) {
+    console.warn('[Prerender] llms.txt product list warning:', err);
   }
 
   console.log(`[Prerender] Successfully generated ${countProductPages} product pages in dist/product!`);
