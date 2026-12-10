@@ -1084,7 +1084,7 @@ export const dbService = {
   getSettings: async (): Promise<Settings | null> => {
     let settingsObj: Settings | null = null;
     try {
-      let { data, error } = await supabase.from('settings_public').select('*').limit(1).maybeSingle();
+      let { data, error } = await supabase.from('settings').select('*').limit(1).maybeSingle();
       if (error || !data) {
         const fallbackRes = await supabase
           .from('settings')
@@ -1337,7 +1337,7 @@ export const dbService = {
   ): (() => void) => {
     const fetchCats = async () => {
         try {
-          const { data, error } = await supabase.from('categories').select('id, name, name_ar, name_en, slug, image_url');
+          const { data, error } = await supabase.from('categories').select('id, name, slug');
           if (error) {
             console.warn('[Sulta DB] Categories table might be missing, falling back to products extract:', error.message);
             // Fallback: extract unique categories from products if table missing
@@ -1437,7 +1437,7 @@ export const dbService = {
   ): (() => void) => {
     const fetchColls = async () => {
         try {
-            const { data, error } = await supabase.from('collections').select('id, name_ar, name_en, description_ar, description_en, image_url');
+            const { data, error } = await supabase.from('collections').select('id, name, description, image_url, created_at');
             if (error) {
                 console.warn('[Sulta DB] Collections fetch failed, table might be missing:', error.message);
                 onSuccess([]);
@@ -1626,7 +1626,7 @@ export const dbService = {
     _onError: (error: any) => void
   ): (() => void) => {
     // Select only columns that are known to exist in standard schema
-    const REVIEWS_COLUMNS = 'id, product_id, username, avatar, rating, comment, country, is_verified_purchase, status, images, created_at';
+    const REVIEWS_COLUMNS = 'id, product_name, username, avatar, rating, comment, country, is_verified_purchase, status, created_at';
     
     supabase.from('reviews').select(REVIEWS_COLUMNS).then(({ data, error }) => { 
       if (error) {
