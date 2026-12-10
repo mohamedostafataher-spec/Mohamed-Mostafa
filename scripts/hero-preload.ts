@@ -18,10 +18,9 @@ async function run() {
   }
 
   let html = fs.readFileSync(distIndex, 'utf-8');
-  if (html.includes('rel="preload" as="image"')) {
-    console.log('[lcp-preload] preload already present');
-    return;
-  }
+  // Drop any stale image preload from the template (the old one pointed at a
+  // wsrv URL the page never requests, so it downloaded a copy for nothing).
+  html = html.replace(/\n?\s*<link[^>]+rel="preload"[^>]+as="image"[^>]*>/g, '');
 
   // Skip the Meta Pixel noscript beacon and any 1x1 tracking images.
   const imgs = [...html.matchAll(/<img\s[^>]*>/g)];
