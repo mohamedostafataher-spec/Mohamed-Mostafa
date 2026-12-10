@@ -1,8 +1,8 @@
 import React from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
+import { renderToReadableStream } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
-import HomeView from '../components/HomeView';
+import App from '../App';
 
 /**
  * Normalises a Supabase product row into the shape ProductCard and the homepage
@@ -56,41 +56,102 @@ export function buildHomePayload(rows: any[], settings?: any, categories?: any[]
   };
 }
 
-export function renderHome(payload: HomePayload): string {
-  const products = payload.products || [];
-  const active = products.filter((p) => p.status === 'active' || !p.status);
-  const catalogPool = active.length > 0 ? active : products;
-  const bestSellers = catalogPool.slice(0, 4);
-  const bestIds = new Set(bestSellers.map((p) => p.id));
-  const remaining = catalogPool.filter((p) => !bestIds.has(p.id));
-  const newArrivals = remaining.length > 0 ? remaining : catalogPool.slice(2, 6);
-  const offers = catalogPool.filter((p) => p.isDiscountActive && (p.salePriceSA || p.discountPercent > 0));
-  const noop = () => {};
+/**
+ * Minimal browser surface so the app can render in Node. Anything the app does
+ * not explicitly need answers with a no-op, which keeps render-time access safe
+ * without pretending to be a real DOM.
+ */
+function installBrowserStubs(payload: any) {
+  const g = globalThis as any;
+  if (g.window && g.window.__PRERENDER__) return;
 
-  return renderToStaticMarkup(
+  const noop = () => {};
+  const makeStorage = () => {
+    const store: Record<string, string> = {};
+    return {
+      getItem: (k: string) => (k in store ? store[k] : null),
+      setItem: (k: string, v: string) => { store[k] = String(v); },
+      removeItem: (k: string) => { delete store[k]; },
+      clear: () => { for (const k of Object.keys(store)) delete store[k]; },
+      key: (i: number) => Object.keys(store)[i] ?? null,
+      get length() { return Object.keys(store).length; },
+    };
+  };
+
+  const stub: any = {
+    __PRERENDER__: { products: payload.products },
+    location: { pathname: '/', search: '', hash: '', href: 'https://sulta.vercel.app/', origin: 'https://sulta.vercel.app', hostname: 'sulta.vercel.app' },
+    navigator: { userAgent: 'sulta-ssr', language: 'ar', languages: ['ar'], onLine: true },
+    localStorage: makeStorage(),
+    sessionStorage: makeStorage(),
+    innerWidth: 1280,
+    innerHeight: 800,
+    scrollY: 0,
+    scrollX: 0,
+    devicePixelRatio: 1,
+    matchMedia: () => ({ matches: false, media: '', addEventListener: noop, removeEventListener: noop, addListener: noop, removeListener: noop, onchange: null, dispatchEvent: () => false }),
+    requestAnimationFrame: (cb: any) => setTimeout(cb, 0),
+    cancelAnimationFrame: noop,
+    getComputedStyle: () => ({ getPropertyValue: () => '' }),
+  };
+
+  const proxy = new Proxy(stub, {
+    get(target, prop) {
+      if (prop in target) return (target as any)[prop];
+      return noop;
+    },
+    has() { return true; },
+  });
+
+  g.window = proxy;
+  g.self = proxy;
+  g.document = new Proxy({
+    title: 'سولته',
+    documentElement: { style: {}, lang: 'ar', dir: 'rtl' },
+    body: { style: {}, classList: { add: noop, remove: noop, toggle: noop, contains: () => false }, appendChild: noop, removeChild: noop },
+    head: { appendChild: noop, removeChild: noop, querySelector: () => null },
+    createElement: () => ({ style: {}, setAttribute: noop, appendChild: noop, classList: { add: noop, remove: noop }, remove: noop }),
+    querySelector: () => null,
+    querySelectorAll: () => [],
+    getElementById: () => null,
+    addEventListener: noop,
+    removeEventListener: noop,
+    cookie: '',
+    visibilityState: 'visible',
+  }, {
+    get(target, prop) {
+      if (prop in target) return (target as any)[prop];
+      return noop;
+    },
+    has() { return true; },
+  });
+}
+
+/**
+ * Renders the whole app shell (header, homepage, footer) so the HTML the browser
+ * receives is the same tree React renders on mount. Card counts match because
+ * both sides read the products from the payload.
+ */
+export async function renderApp(payload: HomePayload): Promise<string> {
+  installBrowserStubs(payload);
+
+  const stream = await renderToReadableStream(
     <HelmetProvider>
       <MemoryRouter initialEntries={['/']}>
-        <HomeView
-          {...({
-            products,
-            bestSellers,
-            newArrivals,
-            offers,
-            isLoading: false,
-            favorites: [],
-            toggleFavorite: noop,
-            handleSelectProduct: noop,
-            handleAddToCart: noop,
-            setTab: noop,
-            homepageSections: [],
-            subscribeSuccess: false,
-            subscribeEmail: '',
-            setSubscribeEmail: noop,
-            handleSubscribe: noop,
-            settings: payload.settings || {},
-          } as any)}
-        />
+        <App />
       </MemoryRouter>
-    </HelmetProvider>
+    </HelmetProvider>,
+    { onError: (err) => { console.warn('[SSR] render error:', (err as any)?.message || err); } }
   );
+  await stream.allReady;
+
+  const reader = stream.getReader();
+  const decoder = new TextDecoder();
+  let html = '';
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    html += decoder.decode(value, { stream: true });
+  }
+  return html;
 }
