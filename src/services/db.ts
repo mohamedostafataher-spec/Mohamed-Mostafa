@@ -878,7 +878,7 @@ export const dbService = {
   
   getProductById: async (id: string): Promise<Product | null> => {
     const queryPublicByCol = async (col: string, val: string) => {
-      const res = await supabase.from('products_public').select('*').eq(col, val).maybeSingle();
+      const res = await supabase.from('products').select('*').eq(col, val).maybeSingle();
       if (res.error) {
         const fb = await supabase.from('products').select('*').eq(col, val).maybeSingle();
         return fb.data ? { ...fb, data: stripCostFields(fb.data) } : fb;
@@ -946,7 +946,7 @@ export const dbService = {
 
     // Fallback: search public products without confidential cost_price
     try {
-      let { data: allProds, error } = await supabase.from('products_public').select('*');
+      let { data: allProds, error } = await supabase.from('products').select('*');
       if (error || !Array.isArray(allProds) || allProds.length === 0) {
         const fb = await supabase.from('products').select('*');
         if (!fb.error && Array.isArray(fb.data)) {
@@ -1518,7 +1518,7 @@ export const dbService = {
     };
 
     const fetchPublicProducts = async () => {
-      const res = await supabase.from('products_public').select('*');
+      const res = await supabase.from('products').select('*');
       if (!res.error && Array.isArray(res.data) && res.data.length > 0) {
         return res;
       }
@@ -3955,7 +3955,7 @@ export const dbService = {
     let latencyMs = 0;
 
     try {
-      const { error } = await supabase.from('products_public').select('id').limit(1);
+      const { error } = await supabase.from('products').select('id').limit(1);
       latencyMs = Math.round(performance.now() - start);
       if (error) {
         const fb = await supabase.from('products').select('id').limit(1);
