@@ -201,7 +201,7 @@ async function runPrerender() {
     const { pathToFileURL } = await import('node:url');
     const ssr: any = await import(pathToFileURL(ssrPath).href);
     const payload = ssr.buildHomePayload(rawProducts);
-    homeSsrHtml = ssr.renderHome(payload);
+    homeSsrHtml = await ssr.renderApp(payload);
     homePayloadJson = JSON.stringify({ products: payload.products }).replace(/</g, '\\u003c');
     console.log(`[Prerender] Homepage markup: ${homeSsrHtml.length} chars, ${payload.products.length} products in payload (${homePayloadJson.length} chars).`);
   } catch (err: any) {
