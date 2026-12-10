@@ -187,8 +187,14 @@ function AppContent() {
     }
   });
 
-  const [products, setProducts] = useState<Product[]>(SEED_FALLBACK_PRODUCTS);
-  const [isLoadingProducts, setIsLoadingProducts] = useState<boolean>(true);
+  // Build-time prerendered catalogue. When present, the first client render uses
+  // the same products that produced the server HTML, so mounting React does not
+  // change the layout or reload the images.
+  const prerenderedData = (typeof window !== 'undefined' ? (window as any).__PRERENDER__ : null);
+  const prerenderedProducts: Product[] | null = prerenderedData && Array.isArray(prerenderedData.products) && prerenderedData.products.length > 0 ? prerenderedData.products : null;
+
+  const [products, setProducts] = useState<Product[]>(prerenderedProducts || SEED_FALLBACK_PRODUCTS);
+  const [isLoadingProducts, setIsLoadingProducts] = useState<boolean>(!prerenderedProducts);
   const [coupons, setCoupons] = useState<DiscountCoupon[]>([]);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
