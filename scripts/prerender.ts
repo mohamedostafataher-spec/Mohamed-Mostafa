@@ -190,6 +190,24 @@ async function runPrerender() {
     process.exit(1);
   }
 
+  // ---- Homepage markup rendered at build time from the real catalogue ----
+  // The client seeds its product state from the payload below, so the HTML and the
+  // first client render are built from identical data and nothing shifts on mount.
+  let homeSsrHtml = '';
+  let homePayloadJson = '';
+  try {
+    const ssrPath = path.join(process.cwd(), '.ssr-out', 'homeEntry.js');
+    if (!fs.existsSync(ssrPath)) throw new Error('.ssr-out/homeEntry.js not found - run the SSR build before prerender');
+    const { pathToFileURL } = await import('node:url');
+    const ssr: any = await import(pathToFileURL(ssrPath).href);
+    const payload = ssr.buildHomePayload(rawProducts);
+    homeSsrHtml = ssr.renderHome(payload);
+    homePayloadJson = JSON.stringify({ products: payload.products }).replace(/</g, '\\u003c');
+    console.log(`[Prerender] Homepage markup: ${homeSsrHtml.length} chars, ${payload.products.length} products in payload (${homePayloadJson.length} chars).`);
+  } catch (err: any) {
+    console.warn('[Prerender] Homepage SSR skipped:', err?.message || err);
+  }
+
   // Pre-rendered Static Pages
   const staticRoutes = [
     {
@@ -725,7 +743,20 @@ async function runPrerender() {
     });
 
     if (page.path === '') {
-      fs.writeFileSync(path.join(distDir, 'index.html'), pageHtml, 'utf-8');
+      let homeHtml = pageHtml;
+      if (homeSsrHtml) {
+        homeHtml = buildPageHtml(template, '', {
+          title: page.title,
+          description: page.description,
+          image: (page as any).image,
+          jsonLd: pageJsonLd,
+          bodyHtml: homeSsrHtml
+        });
+        if (homePayloadJson) {
+          homeHtml = homeHtml.replace('</body>', `  <script>window.__PRERENDER__=${homePayloadJson};</script>\n</body>`);
+        }
+      }
+      fs.writeFileSync(path.join(distDir, 'index.html'), homeHtml, 'utf-8');
     } else {
       const pageDir = path.join(distDir, page.path);
       if (!fs.existsSync(pageDir)) fs.mkdirSync(pageDir, { recursive: true });
