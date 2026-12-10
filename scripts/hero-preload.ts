@@ -1,0 +1,59 @@
+/**
+ * Starts the homepage's largest-contentful-paint image download with the HTML.
+ *
+ * The storefront is client-rendered: product images only start downloading
+ * after the JS bundle is parsed and the Supabase request returns. On a slow
+ * phone that pushed LCP past 11s. The prerendered HTML already contains the
+ * top product card's image, so this script preloads that exact URL and marks
+ * the tag eager, letting the download start at document parse time.
+ */
+import fs from 'fs';
+import path from 'path';
+
+async function run() {
+  const distIndex = path.join(process.cwd(), 'dist', 'index.html');
+  if (!fs.existsSync(distIndex)) {
+    console.log('[lcp-preload] dist/index.html not found, skipping');
+    return;
+  }
+
+  let html = fs.readFileSync(distIndex, 'utf-8');
+  if (html.includes('rel="preload" as="image"')) {
+    console.log('[lcp-preload] preload already present');
+    return;
+  }
+
+  // Skip the Meta Pixel noscript beacon and any 1x1 tracking images.
+  const imgs = [...html.matchAll(/<img\s[^>]*>/g)];
+  const pick = imgs.find(m => {
+    const tag = m[0];
+    const src = (tag.match(/src="([^"]+)"/) || [])[1] || '';
+    if (!src || /facebook\.com|google-analytics|doubleclick/.test(src)) return false;
+    const w = (tag.match(/width="(\d+)"/) || [])[1];
+    return !w || Number(w) >= 200;
+  });
+  const firstImg = pick ? [pick[0], (pick[0].match(/src="([^"]+)"/) || [])[1]] : null;
+  if (!firstImg) {
+    console.log('[lcp-preload] no image in the prerendered HTML, skipping');
+    return;
+  }
+
+  const raw = firstImg[1];
+  // React requests the wsrv-resized copy (w=480 on a phone), so the prerendered
+  // tag must point at the same URL or the browser downloads the 4K original too.
+  const url = raw.includes('supabase.co/storage/v1/object/public/')
+    ? `https://wsrv.nl/?url=${encodeURIComponent(raw)}&w=480&q=78&output=webp`
+    : raw;
+  // The first prerendered card is above the fold: load it eagerly.
+  html = html.replace(firstImg[0], firstImg[0]
+    .replace('loading="lazy"', 'loading="eager"')
+    .replace('<img ', '<img fetchpriority="high" ')
+    .replace(`src="${raw}"`, `src="${url}"`));
+
+  const preload = `<link rel="preload" as="image" href="${url}" fetchpriority="high" />`;
+  html = html.replace('</head>', `  ${preload}\n</head>`);
+  fs.writeFileSync(distIndex, html, 'utf-8');
+  console.log('[lcp-preload] preloaded', url.slice(0, 90));
+}
+
+run();
