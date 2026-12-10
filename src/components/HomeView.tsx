@@ -101,7 +101,7 @@ const HomeView: React.FC<HomeViewProps> = ({
         { title: 'الأكثر طلباً ومبيعاً', label: 'قطع نالت إعجاب واختيار العميلات', data: bestSellers },
         { title: 'وصل حديثاً ✨', label: 'أحدث تصاميم أزياء النوم والقطع المريحة', data: newArrivals },
         { title: 'عروض وتخفيضات حصرية 🏷️', label: 'فرصتكِ للتسوق بأفضل الأسعار', data: offers }
-      ].map((section, sectionIdx) => (
+      ].filter((section) => section.data.length > 0).map((section, sectionIdx) => (
         <React.Fragment key={section.title}>
           <section className={`${sectionIdx === 0 ? 'pt-3 sm:pt-5 pb-8 sm:pb-12' : 'py-8 sm:py-12'} ${sectionIdx % 2 === 0 ? 'bg-white' : 'bg-[#F8F9FA]'}`} dir="rtl">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
