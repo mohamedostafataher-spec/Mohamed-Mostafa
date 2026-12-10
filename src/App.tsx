@@ -1242,7 +1242,7 @@ function AppContent() {
               <Link to="/gift" className="hover:text-[#A44C5C] transition-colors font-bold">هدايا</Link>
               <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-gray-600 pt-1" aria-label="مدن التوصيل">
                 {DELIVERY_CITIES.map((c) => (
-                  <Link key={c.slug} to={`/delivery/${c.slug}`} className="hover:text-[#A44C5C] transition-colors">{c.ar}</Link>
+                  <Link key={c.slug} to={`/delivery/${c.slug}`} className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-1 hover:text-[#A44C5C] transition-colors">{c.ar}</Link>
                 ))}
               </div>
               <button type="button" onClick={() => setTab('about')} className="hover:text-[#A44C5C] transition-colors cursor-pointer font-bold">من نحن</button>
