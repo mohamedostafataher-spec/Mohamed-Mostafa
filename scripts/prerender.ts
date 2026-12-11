@@ -200,10 +200,11 @@ async function runPrerender() {
     if (!fs.existsSync(ssrPath)) throw new Error('.ssr-out/homeEntry.js not found - run the SSR build before prerender');
     const { pathToFileURL } = await import('node:url');
     const ssr: any = await import(pathToFileURL(ssrPath).href);
-    const payload = ssr.buildHomePayload(rawProducts);
+    const payload = await ssr.buildHomePayload(rawProducts);
     homeSsrHtml = await ssr.renderApp(payload);
-    homePayloadJson = JSON.stringify({ products: payload.products }).replace(/</g, '\\u003c');
+    homePayloadJson = JSON.stringify(payload).replace(/</g, '\\u003c');
     console.log(`[Prerender] Homepage markup: ${homeSsrHtml.length} chars, ${payload.products.length} products in payload (${homePayloadJson.length} chars).`);
+    console.log(`[Prerender] Payload datasets: settings=${payload.settings ? 'yes' : 'no'}, categories=${payload.categories.length}, collections=${payload.collections.length}, homepageSections=${payload.homepageSections.length}.`);
   } catch (err: any) {
     console.warn('[Prerender] Homepage SSR skipped:', err?.message || err);
   }
@@ -752,6 +753,7 @@ async function runPrerender() {
           jsonLd: pageJsonLd,
           bodyHtml: homeSsrHtml
         });
+        homeHtml = homeHtml.replace('<div id="root">', '<div id="root" data-prerendered="home">');
         if (homePayloadJson) {
           homeHtml = homeHtml.replace('</body>', `  <script>window.__PRERENDER__=${homePayloadJson};</script>\n</body>`);
         }
