@@ -1,5 +1,5 @@
 import {StrictMode} from 'react';
-import {createRoot} from 'react-dom/client';
+import {createRoot, hydrateRoot} from 'react-dom/client';
 import App from './App.tsx';
 import ErrorBoundary from './components/ErrorBoundary.tsx';
 import './index.css';
@@ -33,7 +33,9 @@ if (typeof window !== 'undefined') {
   sessionStorage.removeItem('sulta_auto_reload_chunk');
 }
 
-createRoot(document.getElementById('root')!).render(
+const container = document.getElementById('root')!;
+
+const app = (
   <StrictMode>
     <ErrorBoundary>
       <HelmetProvider>
@@ -42,5 +44,18 @@ createRoot(document.getElementById('root')!).render(
         </BrowserRouter>
       </HelmetProvider>
     </ErrorBoundary>
-  </StrictMode>,
+  </StrictMode>
 );
+
+// The homepage arrives with markup the build already rendered (scripts/prerender.ts).
+// Hydrating reuses that DOM, so React does not throw it away and paint a second time.
+// Every other route, and the dev server, still gets a normal client render.
+if (container.dataset.prerendered === 'home') {
+  hydrateRoot(container, app, {
+    onRecoverableError: (error, info) => {
+      console.warn('[Sulta] Hydration recovered with a client render:', error, info);
+    },
+  });
+} else {
+  createRoot(container).render(app);
+}
