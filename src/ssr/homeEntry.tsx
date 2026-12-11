@@ -3,6 +3,34 @@ import { renderToReadableStream } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import App from '../App';
+import { dbService, cleanText, cleanImgUrl } from '../services/db';
+
+/**
+ * Mirrors the category and collection mappers in src/services/db.ts (they are
+ * module-private there). They must produce the same shape the client stores,
+ * otherwise the payload would not match what the client renders.
+ */
+function toCategory(data: any): any {
+  return {
+    id: data.id,
+    name: cleanText(data.name),
+    nameAr: cleanText(data.name_ar || data.nameAr || data.name || ''),
+    nameEn: cleanText(data.name_en || data.nameEn || data.name || ''),
+    slug: data.slug,
+    imageUrl: cleanImgUrl(data.image_url || data.imageUrl, data.id),
+  };
+}
+
+function toCollection(data: any): any {
+  return {
+    id: data.id,
+    nameAr: cleanText(data.name_ar || data.name || ''),
+    nameEn: cleanText(data.name_en || data.name || ''),
+    descriptionAr: cleanText(data.description_ar || data.description || ''),
+    descriptionEn: cleanText(data.description_en || data.description || ''),
+    imageUrl: cleanImgUrl(data.image_url || data.imageUrl, 'collections'),
+  };
+}
 
 /**
  * Normalises a Supabase product row into the shape ProductCard and the homepage
@@ -42,17 +70,89 @@ function normalizeProduct(row: any): any {
 
 export interface HomePayload {
   products: any[];
-  settings?: any;
-  categories?: any[];
-  collections?: any[];
+  settings: any;
+  categories: any[];
+  collections: any[];
+  homepageSections: any[];
 }
 
-export function buildHomePayload(rows: any[], settings?: any, categories?: any[], collections?: any[]): HomePayload {
+/**
+ * Every dataset below is loaded through the same Supabase client and the same
+ * mappers the client uses, so the markup rendered here and the first client
+ * render are built from one identical dataset. A failure returns the value the
+ * client itself starts from, which keeps hydration honest instead of inventing data.
+ */
+async function loadSettings(): Promise<any> {
+  try {
+    return (await dbService.getSettings()) || null;
+  } catch (err: any) {
+    console.warn('[SSR] settings load failed:', err?.message || err);
+    return null;
+  }
+}
+
+async function loadCategories(): Promise<any[]> {
+  try {
+    const sb: any = (dbService as any).supabase;
+    const { data, error } = await sb.from('categories').select('id, name, slug');
+    if (!error && Array.isArray(data) && data.length > 0) return data.map(toCategory);
+    const { data: prods } = await sb.from('products').select('category, category_ar');
+    if (Array.isArray(prods) && prods.length > 0) {
+      const names = Array.from(new Set(prods.map((p: any) => p.category_ar || p.category).filter(Boolean)));
+      return names.map((name: any, idx: number) => ({
+        id: `fallback-${idx}`,
+        name: String(name),
+        nameAr: String(name),
+        nameEn: String(name),
+        slug: String(name).toLowerCase().replace(/\s+/g, '-'),
+        imageUrl: '',
+      }));
+    }
+    return [];
+  } catch (err: any) {
+    console.warn('[SSR] categories load failed:', err?.message || err);
+    return [];
+  }
+}
+
+async function loadCollections(): Promise<any[]> {
+  try {
+    const sb: any = (dbService as any).supabase;
+    const { data, error } = await sb.from('collections').select('id, name, description, image_url, created_at');
+    if (error || !Array.isArray(data)) return [];
+    return data.map(toCollection);
+  } catch (err: any) {
+    console.warn('[SSR] collections load failed:', err?.message || err);
+    return [];
+  }
+}
+
+async function loadHomepageSections(): Promise<any[]> {
+  try {
+    const sb: any = (dbService as any).supabase;
+    const { data, error } = await sb.from('homepage_sections').select('*');
+    if (error || !Array.isArray(data)) return [];
+    return data;
+  } catch (err: any) {
+    console.warn('[SSR] homepage sections load failed:', err?.message || err);
+    return [];
+  }
+}
+
+export async function buildHomePayload(rows: any[]): Promise<HomePayload> {
+  const [settings, categories, collections, homepageSections] = await Promise.all([
+    loadSettings(),
+    loadCategories(),
+    loadCollections(),
+    loadHomepageSections(),
+  ]);
+
   return {
     products: (rows || []).map(normalizeProduct),
-    settings: settings || null,
-    categories: categories || [],
-    collections: collections || [],
+    settings,
+    categories,
+    collections,
+    homepageSections,
   };
 }
 
@@ -79,7 +179,7 @@ function installBrowserStubs(payload: any) {
   };
 
   const stub: any = {
-    __PRERENDER__: { products: payload.products },
+    __PRERENDER__: payload,
     location: { pathname: '/', search: '', hash: '', href: 'https://sulta.vercel.app/', origin: 'https://sulta.vercel.app', hostname: 'sulta.vercel.app' },
     navigator: { userAgent: 'sulta-ssr', language: 'ar', languages: ['ar'], onLine: true },
     localStorage: makeStorage(),
