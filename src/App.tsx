@@ -9,8 +9,13 @@ import { INFO_PAGES } from './data/infoPages';
 import Header from './components/Header';
 import RedirectHandler from './components/RedirectHandler';
 import SEO from './components/SEO';
+// HomeView is imported statically on purpose. It is the view the homepage ships
+// prerendered, so the first client render must have it synchronously: as a lazy
+// chunk it suspends during hydration, React swaps in the Suspense fallback, the
+// prerendered markup is discarded and the page collapses before rebuilding itself
+// (that was the 0.14 layout shift). The other routes stay lazy.
+import HomeView from './components/HomeView';
 // Core views lazy loaded for maximum performance
-const HomeView = React.lazy(() => import('./components/HomeView'));
 const ProductPage = React.lazy(() => import('./components/ProductPage'));
 const StoreView = React.lazy(() => import('./components/StoreView'));
 import WhatsAppFloat from './components/WhatsAppFloat';
