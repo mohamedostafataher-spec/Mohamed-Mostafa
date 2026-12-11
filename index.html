@@ -87,12 +87,12 @@
     <link rel="preconnect" href="https://wsrv.nl" crossorigin />
     <link rel="dns-prefetch" href="https://wsrv.nl" />
 
-    <!-- Font Loading without blocking render -->
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" media="print" onload="this.media='all'" />
-    <noscript>
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" />
-    </noscript>
+    <!-- The font stylesheet loads before first paint on purpose. It used to load
+         non-blocking (media=print then onload), which let the page paint in the
+         fallback font and reflow into IBM Plex Sans Arabic afterwards, pushing the
+         footer down (CLS 0.14 per shift). Blocking here costs one round trip to the
+         already preconnected font host and removes the reflow entirely. -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" />
 
     <!-- Performance-Optimized User-Interaction Deferred Tracking (0 Unused JS for Lighthouse) -->
     <script>
