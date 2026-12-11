@@ -192,16 +192,23 @@ function AppContent() {
   // change the layout or reload the images.
   const prerenderedData = (typeof window !== 'undefined' ? (window as any).__PRERENDER__ : null);
   const prerenderedProducts: Product[] | null = prerenderedData && Array.isArray(prerenderedData.products) && prerenderedData.products.length > 0 ? prerenderedData.products : null;
+  // Settings, categories, collections and CMS sections travel with the payload too.
+  // The homepage markup was rendered from these exact values, so starting from them
+  // keeps the first client render identical to what the browser already displays.
+  const prerenderedSettings = prerenderedData && prerenderedData.settings ? prerenderedData.settings : null;
+  const prerenderedCategories = prerenderedData && Array.isArray(prerenderedData.categories) ? prerenderedData.categories : [];
+  const prerenderedCollections = prerenderedData && Array.isArray(prerenderedData.collections) ? prerenderedData.collections : [];
+  const prerenderedSections = prerenderedData && Array.isArray(prerenderedData.homepageSections) ? prerenderedData.homepageSections : [];
 
   const [products, setProducts] = useState<Product[]>(prerenderedProducts || SEED_FALLBACK_PRODUCTS);
   const [isLoadingProducts, setIsLoadingProducts] = useState<boolean>(!prerenderedProducts);
   const [coupons, setCoupons] = useState<DiscountCoupon[]>([]);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
-  const [categories, setCategories] = useState<any[]>([]);
-  const [collections, setCollections] = useState<Collection[]>([]);
-  const [homepageSections, setHomepageSections] = useState<any[]>([]);
-  const [settings, setSettings] = useState<any>(null);
+  const [categories, setCategories] = useState<any[]>(prerenderedCategories);
+  const [collections, setCollections] = useState<Collection[]>(prerenderedCollections);
+  const [homepageSections, setHomepageSections] = useState<any[]>(prerenderedSections);
+  const [settings, setSettings] = useState<any>(prerenderedSettings);
  
   // Initialize and synchronize tracking pixels (GA4 G-Q3TBBTHEJL, Meta, TikTok)
   useEffect(() => {
@@ -1466,4 +1473,4 @@ function AppContent() {
       {/* Genuine orders only */}
     </div>
   );
-}
+                  }
