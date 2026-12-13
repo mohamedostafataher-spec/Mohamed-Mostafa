@@ -10,12 +10,71 @@
 import fs from 'fs';
 import path from 'path';
 
+function productPages(): string[] {
+  const dir = path.join(process.cwd(), 'dist', 'product');
+  if (!fs.existsSync(dir)) return [];
+  const out: string[] = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (entry.isDirectory()) {
+      const nested = path.join(dir, entry.name, 'index.html');
+      if (fs.existsSync(nested)) out.push(nested);
+    } else if (entry.isFile() && entry.name.endsWith('.html')) {
+      out.push(path.join(dir, entry.name));
+    }
+  }
+  return out;
+}
+
+/**
+ * Product pages get the same treatment as the homepage: the template's stale
+ * homepage preload is dropped, the page's own hero image is rewritten to the
+ * resized proxy URL and preloaded, so LCP starts at document parse instead of
+ * waiting for the JS bundle and a full-size 4K original.
+ */
+function preloadFirstImage(file: string, width: number): boolean {
+  let html = fs.readFileSync(file, 'utf-8');
+  html = html.replace(/\n?\s*<link[^>]+rel="preload"[^>]+as="image"[^>]*>/g, '');
+
+  const imgs = [...html.matchAll(/<img\s[^>]*>/g)];
+  const pick = imgs.find((m) => {
+    const tag = m[0];
+    const src = (tag.match(/src="([^"]+)"/) || [])[1] || '';
+    if (!src || /facebook\.com|google-analytics|doubleclick/.test(src)) return false;
+    const w = (tag.match(/width="(\d+)"/) || [])[1];
+    return !w || Number(w) >= 200;
+  });
+  if (!pick) return false;
+
+  const raw = (pick[0].match(/src="([^"]+)"/) || [])[1] || '';
+  const url = raw.includes('supabase.co/storage/v1/object/public/')
+    ? `https://wsrv.nl/?url=${encodeURIComponent(raw)}&w=${width}&q=78&output=webp`
+    : raw;
+
+  html = html.replace(pick[0], pick[0]
+    .replace('loading="lazy"', 'loading="eager"')
+    .replace('<img ', '<img fetchpriority="high" ')
+    .replace(`src="${raw}"`, `src="${url}"`));
+
+  const preload = `<link rel="preload" as="image" href="${url}" fetchpriority="high" />`;
+  html = html.replace('</head>', `  ${preload}\n</head>`);
+  fs.writeFileSync(file, html, 'utf-8');
+  return true;
+}
+
 async function run() {
   const distIndex = path.join(process.cwd(), 'dist', 'index.html');
   if (!fs.existsSync(distIndex)) {
     console.log('[lcp-preload] dist/index.html not found, skipping');
     return;
   }
+
+  // Product pages first: they ship their own hero and must not carry the homepage preload.
+  const products = productPages();
+  let done = 0;
+  for (const file of products) {
+    if (preloadFirstImage(file, 800)) done += 1;
+  }
+  console.log(`[lcp-preload] product pages handled: ${done}/${products.length}`);
 
   let html = fs.readFileSync(distIndex, 'utf-8');
   // Drop any stale image preload from the template (the old one pointed at a
