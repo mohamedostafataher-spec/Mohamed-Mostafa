@@ -208,7 +208,10 @@ const ProductPage: React.FC<ProductPageProps> = ({ onAddToCart, toggleFavorite, 
 
   const shortDesc = product.shortDescription || product.descriptionAr.slice(0, 150);
   const formattedTitle = product.seoTitle || `${product.nameAr} | سولته`;
-  const productSlug = product.slug || getProductSlug({ id: product.id, nameEn: product.nameEn, nameAr: product.nameAr });
+  // Always resolve through getProductSlug: product.slug is the raw id on some rows, and
+  // using it directly made the client-side canonical disagree with the prerendered one
+  // (Lighthouse: "Document does not have a valid rel=canonical", two conflicting URLs).
+  const productSlug = getProductSlug({ id: product.id, nameEn: product.nameEn, nameAr: product.nameAr, slug: product.slug });
   const canonicalUrl = `https://sulta.vercel.app/product/${productSlug}`;
 
   // Effective discount info
