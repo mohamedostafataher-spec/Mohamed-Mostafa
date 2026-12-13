@@ -9,3 +9,7 @@ coverage/
 
 .ssr-out
 .ssr-test
+
+# Decoded webfonts: the bytes live in public/fonts/*.b64 and are restored by
+# scripts/decode-fonts.mjs during prebuild.
+public/fonts/*.woff2
