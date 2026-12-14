@@ -29,9 +29,15 @@ interface ProductPageProps {
 const ProductPage: React.FC<ProductPageProps> = ({ onAddToCart, toggleFavorite, favorites, settings }) => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
-  const [product, setProduct] = useState<Product | null>(null);
-  const [allProducts, setAllProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
+  // The product page ships prerendered, so the first client render has to start from the
+  // same product the server rendered. Without this the page mounts as a loading skeleton
+  // and then swaps in the product, which is what held CLS at 0.249 on every product page.
+  const seed = (typeof window !== 'undefined' ? (window as any).__PRERENDER__ : null);
+  const seededProduct: Product | null = seed && seed.product ? seed.product : null;
+  const seededCatalogue: Product[] = seed && Array.isArray(seed.products) ? seed.products : [];
+  const [product, setProduct] = useState<Product | null>(seededProduct);
+  const [allProducts, setAllProducts] = useState<Product[]>(seededCatalogue);
+  const [loading, setLoading] = useState<boolean>(!seededProduct);
   const [selectedColor, setSelectedColor] = useState<any>(null);
   const [selectedSize, setSelectedSize] = useState<string>('One Size');
   const [quantity, setQuantity] = useState<number>(1);
@@ -54,7 +60,7 @@ const ProductPage: React.FC<ProductPageProps> = ({ onAddToCart, toggleFavorite, 
     const id = getIdFromSlug(slug);
     
     const fetchProduct = async () => {
-      setLoading(true);
+      if (!seededProduct) setLoading(true);
       try {
         const p = await dbService.getProductById(id);
         if (p) {
@@ -206,7 +212,7 @@ const ProductPage: React.FC<ProductPageProps> = ({ onAddToCart, toggleFavorite, 
     touchEndX.current = null;
   };
 
-  const shortDesc = product.shortDescription || product.descriptionAr.slice(0, 150);
+  const shortDesc = product.shortDescription || (product.descriptionAr || '').slice(0, 150);
   const formattedTitle = product.seoTitle || `${product.nameAr} | سولته`;
   // Always resolve through getProductSlug: product.slug is the raw id on some rows, and
   // using it directly made the client-side canonical disagree with the prerendered one
