@@ -46,14 +46,30 @@ function preloadFirstImage(file: string, width: number): boolean {
   if (!pick) return false;
 
   const raw = (pick[0].match(/src="([^"]+)"/) || [])[1] || '';
-  const url = raw.includes('supabase.co/storage/v1/object/public/')
-    ? `https://wsrv.nl/?url=${encodeURIComponent(raw)}&w=${width}&q=78&output=webp`
-    : raw;
+  let url = raw;
+  if (raw.includes('supabase.co/storage/v1/object/public/')) {
+    url = `https://wsrv.nl/?url=${encodeURIComponent(raw)}&w=${width}&q=78&output=webp`;
+  } else if (raw.includes('wsrv.nl')) {
+    // The component already asked the proxy for a size (1400 on the product hero).
+    // Rebuild the proxy URL at the width this page paints on a phone. The attribute in
+    // the HTML carries &amp; entities, so unescape before parsing.
+    try {
+      const u = new URL(raw.replace(/&amp;/g, '&'));
+      const target = u.searchParams.get('url') || '';
+      url = `https://wsrv.nl/?url=${encodeURIComponent(target)}&w=${width}&q=78&output=webp`;
+    } catch {}
+  }
 
-  html = html.replace(pick[0], pick[0]
+  // Drop srcSet on the hero: with a responsive srcSet the browser picks its own
+  // candidate (480-640w on a phone) while the preload points at another file, so the
+  // page downloaded two versions of the same image. One URL for both.
+  const stripped = pick[0]
+    .replace(/\s+srcSet="[^"]*"/i, '')
+    .replace(/\s+sizes="[^"]*"/i, '')
     .replace('loading="lazy"', 'loading="eager"')
     .replace('<img ', '<img fetchpriority="high" ')
-    .replace(`src="${raw}"`, `src="${url}"`));
+    .replace(`src="${raw}"`, `src="${url}"`);
+  html = html.replace(pick[0], stripped);
 
   const preload = `<link rel="preload" as="image" href="${url}" fetchpriority="high" />`;
   html = html.replace('</head>', `  ${preload}\n</head>`);
