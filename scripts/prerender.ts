@@ -1091,6 +1091,15 @@ async function runPrerender() {
                 jsonLd: [productJsonLd, breadcrumbJsonLd, faqJsonLd],
                 bodyHtml: ssrHtml
               });
+              // The product hero is the LCP element; on a throttled phone four font
+              // preloads compete with it. The page sets 400 and 700 above the fold, so
+              // drop the 500/600 preloads here and let those weights load on demand.
+              for (const w of ['500', '600']) {
+                productHtml = productHtml.replace(
+                  new RegExp(`\\s*<link rel="preload" href="/fonts/ibm-plex-sans-arabic-${w}-arabic\\.woff2"[^>]*>`),
+                  ''
+                );
+              }
               productHtml = productHtml.replace('<div id="root">', '<div id="root" data-prerendered="product">');
               productHtml = productHtml.replace('</body>', `  <script>window.__PRERENDER__=${JSON.stringify(productPayload).replace(/</g, '\\u003c')};</script>\n</body>`);
             }
