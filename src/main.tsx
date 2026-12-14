@@ -50,7 +50,7 @@ const app = (
 // The homepage arrives with markup the build already rendered (scripts/prerender.ts).
 // Hydrating reuses that DOM, so React does not throw it away and paint a second time.
 // Every other route, and the dev server, still gets a normal client render.
-if (container.dataset.prerendered === 'home') {
+if (container.dataset.prerendered) {
   hydrateRoot(container, app, {
     onRecoverableError: (error, info) => {
       console.warn('[Sulta] Hydration recovered with a client render:', error, info);
