@@ -67,11 +67,15 @@ function preloadFirstImage(file: string, width: number): boolean {
     .replace(/\s+srcSet="[^"]*"/i, '')
     .replace(/\s+sizes="[^"]*"/i, '')
     .replace('loading="lazy"', 'loading="eager"')
-    .replace('<img ', '<img fetchpriority="high" ')
+    .replace(/\s+fetchpriority="[^"]*"/i, '')
     .replace(`src="${raw}"`, `src="${url}"`);
   html = html.replace(pick[0], stripped);
 
-  const preload = `<link rel="preload" as="image" href="${url}" fetchpriority="high" />`;
+  // Product pages keep the hero preload but not at fetchpriority=high: measured, the
+  // high-priority image wins the race against the four font preloads, the Arabic face
+  // lands after first paint and the footer shifts 0.14. Normal priority lets the fonts
+  // arrive first while the image still starts at document parse.
+  const preload = `<link rel="preload" as="image" href="${url}" />`;
   html = html.replace('</head>', `  ${preload}\n</head>`);
   fs.writeFileSync(file, html, 'utf-8');
   return true;
@@ -121,7 +125,7 @@ async function run() {
   // The first prerendered card is above the fold: load it eagerly.
   html = html.replace(firstImg[0], firstImg[0]
     .replace('loading="lazy"', 'loading="eager"')
-    .replace('<img ', '<img fetchpriority="high" ')
+    .replace(/\s+fetchpriority="[^"]*"/i, '')
     .replace(`src="${raw}"`, `src="${url}"`));
 
   const preload = `<link rel="preload" as="image" href="${url}" fetchpriority="high" />`;
