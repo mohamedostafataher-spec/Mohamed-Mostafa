@@ -56,6 +56,12 @@ function normalizeProduct(row: any): any {
     images,
     imageUrl: row.image_url || images[0] || '',
     categoryAr: row.category_ar || row.categoryAr || row.category || 'بيجامات نسائية',
+    // ProductPage reads these directly; without them the product route threw during SSR
+    // ("Cannot read properties of undefined (reading 'slice')") and shipped a spinner.
+    descriptionAr: row.description_ar || row.descriptionAr || row.description || '',
+    descriptionEn: row.description_en || row.descriptionEn || '',
+    shortDescription: row.short_description || row.shortDescription || '',
+    material: row.material || row.fabric_ar || row.fabricAr || '',
     colors: Array.isArray(row.colors) && row.colors.length ? row.colors : [{ name: 'Rose', hex: '#DF8A9D' }],
     sizes: Array.isArray(row.sizes) && row.sizes.length ? row.sizes : ['One Size'],
     stock: Number(row.stock ?? 0),
@@ -163,7 +169,10 @@ export async function buildHomePayload(rows: any[]): Promise<HomePayload> {
  */
 function installBrowserStubs(payload: any) {
   const g = globalThis as any;
-  if (g.window && g.window.__PRERENDER__) return;
+  // Each route renders with its own payload, so an existing stub must take the new one
+  // (returning early left product renders reading the homepage payload, which has no
+  // product, so ProductPage fell back to its loading skeleton).
+  if (g.window && g.window.__PRERENDER__) { g.window.__PRERENDER__ = payload; return; }
 
   const noop = () => {};
   const makeStorage = () => {
@@ -232,12 +241,12 @@ function installBrowserStubs(payload: any) {
  * receives is the same tree React renders on mount. Card counts match because
  * both sides read the products from the payload.
  */
-export async function renderApp(payload: HomePayload): Promise<string> {
+async function renderAt(payload: any, path: string): Promise<string> {
   installBrowserStubs(payload);
 
   const stream = await renderToReadableStream(
     <HelmetProvider>
-      <MemoryRouter initialEntries={['/']}>
+      <MemoryRouter initialEntries={[path]}>
         <App />
       </MemoryRouter>
     </HelmetProvider>,
@@ -254,4 +263,17 @@ export async function renderApp(payload: HomePayload): Promise<string> {
     html += decoder.decode(value, { stream: true });
   }
   return html;
+}
+
+export async function renderApp(payload: HomePayload): Promise<string> {
+  return renderAt(payload, '/');
+}
+
+/**
+ * Renders a single product route. The payload carries the product itself as well as the
+ * catalogue, so ProductPage's first client render starts from the same product the server
+ * used and hydration does not swap a loading skeleton for the real page.
+ */
+export async function renderProduct(payload: any, slug: string): Promise<string> {
+  return renderAt(payload, `/product/${slug}`);
 }
