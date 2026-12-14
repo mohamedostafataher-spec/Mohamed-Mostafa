@@ -195,12 +195,18 @@ async function runPrerender() {
   // first client render are built from identical data and nothing shifts on mount.
   let homeSsrHtml = '';
   let homePayloadJson = '';
+  // Kept outside the try so the product loop below can render its own routes with the
+  // same payload and the same renderer.
+  let ssrMod: any = null;
+  let basePayload: any = null;
   try {
     const ssrPath = path.join(process.cwd(), '.ssr-out', 'homeEntry.js');
     if (!fs.existsSync(ssrPath)) throw new Error('.ssr-out/homeEntry.js not found - run the SSR build before prerender');
     const { pathToFileURL } = await import('node:url');
     const ssr: any = await import(pathToFileURL(ssrPath).href);
+    ssrMod = ssr;
     const payload = await ssr.buildHomePayload(rawProducts);
+    basePayload = payload;
     homeSsrHtml = await ssr.renderApp(payload);
     homePayloadJson = JSON.stringify(payload).replace(/</g, '\\u003c');
     console.log(`[Prerender] Homepage markup: ${homeSsrHtml.length} chars, ${payload.products.length} products in payload (${homePayloadJson.length} chars).`);
@@ -1066,18 +1072,46 @@ async function runPrerender() {
         bodyHtml
       });
 
+      // Render this route with the real app so the shipped markup is the same tree React
+      // builds on mount, then hydrate it. The static template above stays as the fallback
+      // if the render throws.
+      let productHtml = pageHtml;
+      if (ssrMod && basePayload) {
+        try {
+          const seeded = (basePayload.products || []).find((pp: any) => pp.id === p.id) || null;
+          if (seeded) {
+            const productPayload = { ...basePayload, product: seeded };
+            const ssrHtml = await ssrMod.renderProduct(productPayload, slug);
+            if (ssrHtml) {
+              productHtml = buildPageHtml(template, productUrlPath, {
+                title: seoTitleText,
+                description: shortDesc,
+                image: primaryImg,
+                type: 'product',
+                jsonLd: [productJsonLd, breadcrumbJsonLd, faqJsonLd],
+                bodyHtml: ssrHtml
+              });
+              productHtml = productHtml.replace('<div id="root">', '<div id="root" data-prerendered="product">');
+              productHtml = productHtml.replace('</body>', `  <script>window.__PRERENDER__=${JSON.stringify(productPayload).replace(/</g, '\\u003c')};</script>\n</body>`);
+            }
+          }
+        } catch (err: any) {
+          console.warn('[Prerender] product SSR skipped for', slug, err?.message || err);
+        }
+      }
+
       // 1. Output to dist/product/{slug}/index.html and dist/product/{slug}.html
       const prodDirSlug = path.join(distDir, 'product', slug);
       if (!fs.existsSync(prodDirSlug)) fs.mkdirSync(prodDirSlug, { recursive: true });
-      fs.writeFileSync(path.join(prodDirSlug, 'index.html'), pageHtml, 'utf-8');
-      fs.writeFileSync(path.join(distDir, 'product', `${slug}.html`), pageHtml, 'utf-8');
+      fs.writeFileSync(path.join(prodDirSlug, 'index.html'), productHtml, 'utf-8');
+      fs.writeFileSync(path.join(distDir, 'product', `${slug}.html`), productHtml, 'utf-8');
 
       // 2. Output to dist/product/{id}/index.html for UUID direct navigation
       if (p.id) {
         const prodDirId = path.join(distDir, 'product', p.id);
         if (!fs.existsSync(prodDirId)) fs.mkdirSync(prodDirId, { recursive: true });
-        fs.writeFileSync(path.join(prodDirId, 'index.html'), pageHtml, 'utf-8');
-        fs.writeFileSync(path.join(distDir, 'product', `${p.id}.html`), pageHtml, 'utf-8');
+        fs.writeFileSync(path.join(prodDirId, 'index.html'), productHtml, 'utf-8');
+        fs.writeFileSync(path.join(distDir, 'product', `${p.id}.html`), productHtml, 'utf-8');
       }
 
       countProductPages++;
