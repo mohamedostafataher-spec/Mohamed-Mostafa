@@ -15,8 +15,10 @@ import SEO from './components/SEO';
 // prerendered markup is discarded and the page collapses before rebuilding itself
 // (that was the 0.14 layout shift). The other routes stay lazy.
 import HomeView from './components/HomeView';
+// ProductPage is static for the same reason: every product page ships prerendered markup
+// that React must hydrate with the product already in hand, not fetch after mount.
+import ProductPage from './components/ProductPage';
 // Core views lazy loaded for maximum performance
-const ProductPage = React.lazy(() => import('./components/ProductPage'));
 const StoreView = React.lazy(() => import('./components/StoreView'));
 import WhatsAppFloat from './components/WhatsAppFloat';
 import MobileBottomNav from './components/MobileBottomNav';
@@ -1478,4 +1480,4 @@ function AppContent() {
       {/* Genuine orders only */}
     </div>
   );
-                  }
+}
