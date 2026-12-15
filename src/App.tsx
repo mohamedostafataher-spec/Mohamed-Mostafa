@@ -19,7 +19,7 @@ import HomeView from './components/HomeView';
 // that React must hydrate with the product already in hand, not fetch after mount.
 import ProductPage from './components/ProductPage';
 // Core views lazy loaded for maximum performance
-const StoreView = React.lazy(() => import('./components/StoreView'));
+import StoreView from './components/StoreView';
 import WhatsAppFloat from './components/WhatsAppFloat';
 import MobileBottomNav from './components/MobileBottomNav';
 import RibbonBowDivider from './components/RibbonBowDivider';
