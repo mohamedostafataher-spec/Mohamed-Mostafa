@@ -277,3 +277,8 @@ export async function renderApp(payload: HomePayload): Promise<string> {
 export async function renderProduct(payload: any, slug: string): Promise<string> {
   return renderAt(payload, `/product/${slug}`);
 }
+
+/** Renders any React route (store, category, offers...) with the shared payload. */
+export async function renderRoute(payload: any, path: string): Promise<string> {
+  return renderAt(payload, path);
+}
