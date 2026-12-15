@@ -749,6 +749,32 @@ async function runPrerender() {
       bodyHtml: page.bodyHtml
     });
 
+    // Routes React owns get the same treatment as the homepage and product pages:
+    // rendered with the real app, marked, hydrated. The static template stays as fallback.
+    let routeHtml = pageHtml;
+    const REACT_ROUTES = new Set(['store', 'best-sellers', 'new-arrivals', 'offers']);
+    if (ssrMod && basePayload && REACT_ROUTES.has(page.path)) {
+      try {
+        const ssrHtml = await ssrMod.renderRoute(basePayload, `/${page.path}`);
+        if (ssrHtml && ssrHtml.length > 5000) {
+          routeHtml = buildPageHtml(template, page.path, {
+            title: page.title,
+            description: page.description,
+            image: (page as any).image,
+            lang: (page as any).lang,
+            dir: (page as any).dir,
+            locale: (page as any).locale,
+            jsonLd: pageJsonLd,
+            bodyHtml: ssrHtml
+          });
+          routeHtml = routeHtml.replace('<div id="root">', '<div id="root" data-prerendered="route">');
+          routeHtml = routeHtml.replace('</body>', `  <script>window.__PRERENDER__=${JSON.stringify(basePayload).replace(/</g, '\\u003c')};</script>\n</body>`);
+        }
+      } catch (err: any) {
+        console.warn('[Prerender] route SSR skipped for', page.path, err?.message || err);
+      }
+    }
+
     if (page.path === '') {
       let homeHtml = pageHtml;
       if (homeSsrHtml) {
@@ -768,8 +794,8 @@ async function runPrerender() {
     } else {
       const pageDir = path.join(distDir, page.path);
       if (!fs.existsSync(pageDir)) fs.mkdirSync(pageDir, { recursive: true });
-      fs.writeFileSync(path.join(pageDir, 'index.html'), pageHtml, 'utf-8');
-      fs.writeFileSync(path.join(distDir, `${page.path}.html`), pageHtml, 'utf-8');
+      fs.writeFileSync(path.join(pageDir, 'index.html'), routeHtml, 'utf-8');
+      fs.writeFileSync(path.join(distDir, `${page.path}.html`), routeHtml, 'utf-8');
     }
   }
 
