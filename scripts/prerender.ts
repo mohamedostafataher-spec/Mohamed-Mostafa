@@ -762,6 +762,33 @@ async function runPrerender() {
     } as any);
   }
 
+  // Articles carry a BlogPosting schema in the server HTML so answer engines read it
+  // without running JavaScript. Publication dates follow the first sitemap release.
+  (staticRoutes as any[]).forEach((p: any) => {
+    if (typeof p.path === 'string' && p.path.indexOf('blog/') === 0) {
+      const arr: any[] = Array.isArray(p.jsonLd) ? p.jsonLd : (p.jsonLd = []);
+      if (!arr.some((x: any) => x && x['@type'] === 'BlogPosting')) {
+        arr.push({
+          "@context": "https://schema.org",
+          "@type": "BlogPosting",
+          "headline": String(p.title || '').split('|')[0].trim(),
+          "description": p.description,
+          "inLanguage": "ar",
+          "datePublished": p.path === 'blog/cotton-pajama-saudi-heat-guide' ? '2026-12-19' : '2026-12-15',
+          "dateModified": "2026-12-19",
+          "author": { "@type": "Organization", "name": "فريق سولته", "url": BASE_URL },
+          "publisher": {
+            "@type": "Organization",
+            "name": "سولته",
+            "url": BASE_URL,
+            "logo": { "@type": "ImageObject", "url": BASE_URL + "/img/sulta_hero_banner_real.webp" }
+          },
+          "mainEntityOfPage": { "@type": "WebPage", "@id": BASE_URL + "/" + p.path }
+        });
+      }
+    }
+  });
+
   for (const page of staticRoutes) {
     let pageJsonLd: any[] = (page as any).jsonLd && (page as any).jsonLd.length > 0 ? (page as any).jsonLd : extractFaqJsonLd(page.bodyHtml);
     if (!page.noindex && page.path !== '' && !pageJsonLd.some((x: any) => x && x['@type'] === 'BreadcrumbList')) {
