@@ -56,7 +56,8 @@ async function generateSitemaps() {
     { route: '/blog/ultimate-womens-sleepwear-cotton-guide', priority: '0.8', changefreq: 'monthly' },
     { route: '/blog/one-size-pajama-45-80-kg-guide', priority: '0.7', changefreq: 'monthly' },
     { route: '/blog/how-to-wash-crinkle-cotton-pajamas', priority: '0.7', changefreq: 'monthly' },
-    { route: '/blog/order-shipping-returns-sulta-saudi', priority: '0.7', changefreq: 'monthly' }
+    { route: '/blog/order-shipping-returns-sulta-saudi', priority: '0.7', changefreq: 'monthly' },
+    { route: '/blog/cotton-pajama-saudi-heat-guide', priority: '0.8', changefreq: 'monthly' }
   ];
 
   let activeProducts: any[] = [];
