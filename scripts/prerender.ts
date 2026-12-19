@@ -471,6 +471,11 @@ async function runPrerender() {
             <h2 class="text-xl font-bold text-gray-900 mb-2"><a href="/blog/how-to-wash-crinkle-cotton-pajamas" class="hover:text-[#A44C5C]">طريقة غسيل بيجامة قطن كوريشة</a></h2>
             <p class="text-gray-600 text-sm leading-relaxed mb-4">تعليمات الغسيل اللطيف لبيجامات القطن الكوريشة من سولته عشان تحافظين على نعومتها وألوانها.</p>
             <a href="/blog/how-to-wash-crinkle-cotton-pajamas" class="text-[#A44C5C] font-bold text-sm">اقرئي المقال ←</a>
+          </div>
+          <div class="border border-gray-200 rounded-2xl p-5 bg-white">
+            <h2 class="text-xl font-bold text-gray-900 mb-2"><a href="/blog/cotton-pajama-saudi-heat-guide" class="hover:text-[#A44C5C]">بيجامة القطن في حر السعودية: كيف تختارين الخامة والقصّة</a></h2>
+            <p class="text-sm text-gray-600 leading-relaxed mb-3">الفرق بين القطن العادي والكوريشة، وليه القصّة الواسعة أهم من المقاس، وكيف تغسلينها في الصيف.</p>
+            <a href="/blog/cotton-pajama-saudi-heat-guide" class="text-[#A44C5C] font-bold text-sm">اقرئي المقال ←</a>
           </article>
           <article class="border border-gray-200 rounded-2xl p-6 bg-white shadow-xs">
             <h2 class="text-xl font-bold text-gray-900 mb-2"><a href="/blog/order-shipping-returns-sulta-saudi" class="hover:text-[#A44C5C]">كيف تطلبين من سولته: الشحن والدفع والاسترجاع</a></h2>
@@ -511,6 +516,42 @@ async function runPrerender() {
           <h2 class="text-2xl font-bold text-gray-900 mt-6">ولو ما ناسبك المقاس؟</h2>
           <p>عندك استبدال واسترجاع خلال 14 يوم من استلام الطلب، بشرط تكون القطعة بحالتها الأصلية.</p>
           <p><a href="/size-guide" class="text-[#A44C5C] font-bold">شوفي دليل المقاسات الكامل</a></p>
+        </div>
+      </article>`
+    },
+    {
+      path: 'blog/cotton-pajama-saudi-heat-guide',
+      title: 'بيجامة القطن في حر السعودية: كيف تختارين الخامة والقصّة | سولته',
+      description: truncateWordBoundary('دليل عملي لاختيار بيجامة قطنية تناسب جو السعودية: الفرق بين القطن العادي والكوريشة، وليه القصّة الواسعة أهم من المقاس، وكيف تغسلينها في الصيف.'),
+      bodyHtml: `<article dir="rtl" class="max-w-3xl mx-auto px-4 py-12">
+        <p class="text-xs text-gray-500 mb-3">فريق سولته · <time datetime="2026-12-19">2026-12-19</time></p>
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-6">بيجامة القطن في حر السعودية: كيف تختارين الخامة والقصّة</h1>
+        <p class="text-lg font-bold text-gray-900 leading-relaxed border-r-4 border-[#A44C5C] pr-4 mb-6">للنوم في جو السعودية الحار، الأنسب بيجامة قطنية خفيفة بقصّة واسعة: القطن يمتص العرق ويسمح للهواء بالمرور، والقصّة الفضفاضة تعمل أبرد من الضيقة حتى لو كانت من نفس القماش.</p>
+        <div class="text-gray-700 leading-relaxed space-y-4">
+          <p>الحرارة في السعودية مش رقم واحد: الرياض جافة وجدة رطبة، والفرق بينهما يغيّر إحساسك بالقماش نفسه. اللي يريحك في الرياض قد يكون تقيلًا في جدة. المقال ده يشرح إزاي تختارين البيجامة على أساس الجو والخامة والقصّة، مش على أساس الصور بس.</p>
+          <h2 class="text-2xl font-bold text-gray-900 mt-6">ليه القطن قبل أي خامة تانية؟</h2>
+          <p>القطن يمتص العرق ويسمح للهواء يعدّي من خلال النسيج، فالجسم يبرد بالتبخير بدل ما يتحبس العرق. الألياف الصناعية زي البوليستر أقل في الخاصيتين، ولذلك تحسّسين بدفء أو لزوجة أكتر في الليالي الحارة.</p>
+          <h2 class="text-2xl font-bold text-gray-900 mt-6">كوريشة ولا قطن عادي؟</h2>
+          <p>قطن الكوريشة منسوج بطريقة تعمل تجعّدات صغيرة دائمة، وده اللي يخليه أخف على الجسم وأكثر تهوية، ومش محتاج مكواة. القطن العادي أنعم وأكثر استواءً في الملمس. الاختيار بينهما حسب إحساسك: الكوريشة للنوم في الحر، والقطن العادي لو بتحبين الملمس الأملس.</p>
+          <h2 class="text-2xl font-bold text-gray-900 mt-6">القصّة أهم من المقاس</h2>
+          <p>بيجامة ضيقة من قطن مش هتكون أبرد من بيجامة واسعة من نفس القماش. الاتساع يسمح بطبقة هواء بين الجسم والقماش، وده اللي يعمل الفرق في الليالي الحارة. كل بيجامات سولته بمقاس واحد يناسب من 45 إلى 80 كجم، والقصّة فيها مساحة كافية للحركة والنوم.</p>
+          <h2 class="text-2xl font-bold text-gray-900 mt-6">الألوان والطبقات</h2>
+          <p>الألوان الفاتحة تعكس جزءًا من حرارة الشمس لو كنتِ في مكان مكشوف، ومهمة أكتر لو البيت بيوصله شمس مباشرة. في الليل الحرارة مش فارقة كتير بين الألوان، لكن الفاتح بيبان أنضف وأسهل في الغسيل المتكرر في الصيف.</p>
+          <h2 class="text-2xl font-bold text-gray-900 mt-6">الغسيل في الصيف</h2>
+          <ul class="list-disc pr-6 space-y-2">
+            <li>اغسلي بماء بارد أو فاتر، مش ساخن، عشان القطن ما ينكمشش.</li>
+            <li>استخدمي دورة لطيفة وكيس غسيل للقطع الرقيقة.</li>
+            <li>جففي في الظل، والشمس المباشرة الطويلة تضعّف النسيج.</li>
+            <li>بلاش كلور أو مبيّض على القطن الملوّن.</li>
+          </ul>
+          <h2 class="text-2xl font-bold text-gray-900 mt-6">لو بتغيّرين البيجامة أكتر من مرة</h2>
+          <p>في جدة والمناطق الرطبة، الجسم يعرق أكتر والقماش يبقى مبلول أطول. خلي عندك قطعتين على الأقل بدل قطعة واحدة، عشان كل واحدة تنشف تمامًا قبل ما تلبسيها تاني.</p>
+          <h2 class="text-2xl font-bold text-gray-900 mt-6">الخلاصة</h2>
+          <p>اختاري قطنًا، وخفيفًا، وواسعًا، بلون فاتح لو البيت مشع. ولو محتارة بين قطعتين، القصّة الأوسع هي اللي هتريحك أكتر في الحر.</p>
+          <div class="mt-8 pt-6 border-t border-gray-200">
+            <a href="/store" class="inline-block bg-[#A44C5C] text-white font-bold px-8 py-3 rounded-xl hover:bg-[#8e3f4d] transition-colors">تصفحي تشكيلة البيجامات القطنية</a>
+          </div>
+          <p class="text-xs text-gray-500 mt-6">المصادر: <a href="/size-guide" class="text-[#A44C5C]">دليل المقاسات</a> · <a href="/returns" class="text-[#A44C5C]">الاستبدال والاسترجاع</a></p>
         </div>
       </article>`
     },
