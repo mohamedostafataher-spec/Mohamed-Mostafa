@@ -1,5 +1,5 @@
 import React from 'react';
-import { renderToReadableStream } from 'react-dom/server';
+import { renderToString } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import App from '../App';
@@ -244,25 +244,16 @@ function installBrowserStubs(payload: any) {
 async function renderAt(payload: any, path: string): Promise<string> {
   installBrowserStubs(payload);
 
-  const stream = await renderToReadableStream(
+  // renderToString renders the whole tree in one pass. The streaming API flushed the
+  // Suspense fallback first and streamed the real content in a hidden div that only
+  // appeared once a script ran, which is what made LCP swing between 1.2s and 4.8s.
+  return renderToString(
     <HelmetProvider>
       <MemoryRouter initialEntries={[path]}>
         <App />
       </MemoryRouter>
-    </HelmetProvider>,
-    { onError: (err) => { console.warn('[SSR] render error:', (err as any)?.message || err); } }
+    </HelmetProvider>
   );
-  await stream.allReady;
-
-  const reader = stream.getReader();
-  const decoder = new TextDecoder();
-  let html = '';
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    html += decoder.decode(value, { stream: true });
-  }
-  return html;
 }
 
 export async function renderApp(payload: HomePayload): Promise<string> {
